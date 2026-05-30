@@ -4,6 +4,8 @@ import {
   clearGallery,
   showLoader,
   hideLoader,
+  showLoadMoreBtn,
+  hideLoadMoreBtn,
 } from './js/render-functions';
 import iziToast from 'izitoast';
 import 'izitoast/dist/css/iziToast.min.css';
@@ -11,8 +13,8 @@ import 'izitoast/dist/css/iziToast.min.css';
 let page = 1;
 let currentQuery = '';
 
-const loadMoreBtn = document.querySelector('.load-more-btn');
 const formEl = document.querySelector('.form');
+const loadMoreBtn = document.querySelector('.load-more-btn');
 
 formEl.addEventListener('submit', async e => {
   e.preventDefault();
@@ -22,14 +24,12 @@ formEl.addEventListener('submit', async e => {
     return;
   }
   clearGallery();
-  loadMoreBtn.classList.add('hidden');
+  hideLoadMoreBtn();
   showLoader();
 
   try {
-    if (currentQuery !== query) {
-      page = 1;
-      currentQuery = query;
-    }
+    page = 1;
+    currentQuery = query;
     const data = await getImagesByQuery(query, page);
 
     if (data.hits.length === 0) {
@@ -40,15 +40,14 @@ formEl.addEventListener('submit', async e => {
       });
     } else {
       createGallery(data.hits);
-      const cardEl = document.querySelector('.gallery-item');
       if (page * 15 >= data.totalHits) {
-        loadMoreBtn.classList.add('hidden');
+        hideLoadMoreBtn();
         iziToast.info({
           message: `We're sorry, but you've reached the end of search results.`,
           position: 'topRight',
         });
       } else {
-        loadMoreBtn.classList.remove('hidden');
+        showLoadMoreBtn();
       }
       page += 1;
     }
@@ -64,6 +63,7 @@ formEl.addEventListener('submit', async e => {
 
 loadMoreBtn.addEventListener('click', async () => {
   showLoader();
+  hideLoadMoreBtn();
   try {
     const data = await getImagesByQuery(currentQuery, page);
     createGallery(data.hits);
@@ -74,13 +74,13 @@ loadMoreBtn.addEventListener('click', async () => {
       behavior: 'smooth',
     });
     if (page * 15 >= data.totalHits) {
-      loadMoreBtn.classList.add('hidden');
+      hideLoadMoreBtn();
       iziToast.info({
         message: `We're sorry, but you've reached the end of search results.`,
         position: 'topRight',
       });
     } else {
-      loadMoreBtn.classList.remove('hidden');
+      showLoadMoreBtn();
     }
     page += 1;
   } catch (error) {

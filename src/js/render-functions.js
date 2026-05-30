@@ -3,6 +3,7 @@ import 'simplelightbox/dist/simple-lightbox.min.css';
 
 const galleryEl = document.querySelector('.gallery');
 const loaderEl = document.querySelector('.loader');
+const loadMoreBtn = document.querySelector('.load-more-btn');
 
 const lightbox = new SimpleLightbox('.gallery a');
 
@@ -56,4 +57,12 @@ export function showLoader() {
 
 export function hideLoader() {
   loaderEl.classList.remove('is-visible');
+}
+
+export function showLoadMoreBtn() {
+  loadMoreBtn.classList.remove('hidden');
+}
+
+export function hideLoadMoreBtn() {
+  loadMoreBtn.classList.add('hidden');
 }
